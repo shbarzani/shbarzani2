@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shaho Store | Premium Shopping Experience</title>
+  <meta name="description" content="Shaho Store: Premium mobiles, laptops, clothes, and accessories. Fast shipping, secure payments, and exceptional quality.">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyCpePZnlXTdeAqoY3LTfWXWsZhYpHmeevk",
+    authDomain: "shahostore312.firebaseapp.com",
+    projectId: "shahostore312",
+    storageBucket: "shahostore312.firebasestorage.app",
+    messagingSenderId: "459752560962",
+    appId: "1:459752560962:web:ca0d583034b6906b0fd0db",
+    measurementId: "G-7EBMNLTN2P"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=USD"></script>
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <!-- Product Details Modal -->
+<div id="productDetailsModal" class="modal-overlay hidden" role="dialog" aria-labelledby="productDetailsTitle" aria-modal="true">
+  <div class="modal-container large-modal">
+    <div class="modal-header">
+      <h2 id="productDetailsTitle" class="modal-title">Product Details</h2>
+      <button class="modal-close" id="closeProductDetailsModal" aria-label="Close product details">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div id="productDetailsContent" class="product-details-content">
+        <!-- Product images gallery -->
+        <div class="gallery">
+          <img id="mainProductImage" src="" alt="Product Image" class="main-image" />
+          <div id="thumbnailContainer" class="thumbnails"></div>
+        </div>
+        <!-- Product information -->
+        <div class="product-info">
+          <h3 id="detailProductName"></h3>
+          <p id="detailProductDesc"></p>
+          <div class="product-price" id="detailProductPrice"></div>
+          <div id="stockStatus" class="stock-status"></div>
+          <button id="detailAddToCartBtn" class="primary-btn">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <div id="authScreen" class="auth-bg">
+    <div class="auth-container">
+      <div class="auth-tabs">
+        <button id="loginTab" class="auth-tab active">Login</button>
+        <button id="registerTab" class="auth-tab">Register</button>
+      </div>
+      <!-- Login Form -->
+      <form id="loginForm" class="auth-form">
+        <h2 class="auth-title">Welcome Back</h2>
+        <div class="auth-field">
+          <input type="text" id="loginEmail" placeholder="Email" autocomplete="username" required>
+        </div>
+        <div class="auth-field password-field">
+          <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" required>
+          <span class="toggle-password" data-toggle="loginPassword">&#128065;</span>
+        </div>
+        <div class="auth-row">
+          <label><input type="checkbox" id="rememberMe"> Remember Me</label>
+          <a href="#" id="forgotLink" class="forgot-link">Forgot?</a>
+        </div>
+        <button type="submit" class="auth-btn">Login</button>
+        <div id="loginError" class="auth-error"></div>
+      </form>
+      <!-- Register Form -->
+      <form id="registerForm" class="auth-form hidden">
+        <h2 class="auth-title">Create Account</h2>
+        <div class="auth-field">
+          <input type="text" id="registerName" placeholder="Full Name" autocomplete="name" required>
+        </div>
+        <div class="auth-field">
+          <input type="email" id="registerEmail" placeholder="Email" autocomplete="email" required>
+        </div>
+        <div class="auth-field password-field">
+          <input type="password" id="registerPassword" placeholder="Password (min 8 chars)" autocomplete="new-password" required>
+          <span class="toggle-password" data-toggle="registerPassword">&#128065;</span>
+        </div>
+        <div class="auth-field password-field">
+          <input type="password" id="registerConfirm" placeholder="Confirm Password" autocomplete="new-password" required>
+          <span class="toggle-password" data-toggle="registerConfirm">&#128065;</span>
+        </div>
+        <button type="submit" class="auth-btn">Register</button>
+        <div id="registerError" class="auth-error"></div>
+      </form>
+      <!-- Forgot Password Form -->
+      <form id="forgotForm" class="auth-form hidden">
+        <h2 class="auth-title">Reset Password</h2>
+        <div class="auth-field">
+          <input type="email" id="forgotEmail" placeholder="Enter your email" required>
+        </div>
+        <button type="submit" class="auth-btn">Send Reset Link</button>
+        <div id="forgotMsg" class="auth-error"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN WEBSITE (hidden until login) -->
+  <div id="siteScreen" class="hidden">
+    <!-- Header Section -->
+    <header class="main-header">
+      <div class="container header-flex">
+        <div class="logo">
+          <img src="Colorful Illustrative Online Shop Logo.jpg" alt="Shaho Store Logo" class="logo-img">
+          <div class="logo-title">
+            <span class="logo-main">Shaho</span>
+            <span class="logo-sub">Store</span>
+          </div>
+        </div>
+        <nav class="main-nav">
+          <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#products">Products</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#contact">Contact</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="#shipping">Shipping</a></li>
+            <li><a href="#dashboard" id="dashboardNav">Dashboard</a></li>
+          </ul>
+        </nav>
+        <div class="header-right">
+          <input type="text" id="searchInput" class="search-bar" placeholder="Search products...">
+          <div class="cart-icon" id="cartBtn" tabindex="0" aria-label="View cart">
+            🛒 <span id="cart-count">0</span>
+          </div>
+          <div id="userBox" class="user-box">
+            <span id="userWelcome"></span>
+            <button id="logoutBtn" class="logout-btn">Logout</button>
+            <button id="accountBtn" class="account-btn">My Account</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+      <div class="hero-glass">
+        <h2>Welcome to <span class="accent">Shaho Store</span></h2>
+        <p>Find your perfect product in every category</p>
+        <button class="cta-button" onclick="scrollToProducts()">Shop Now</button>
+      </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="products" class="products-section">
+      <div class="container">
+        <h2 class="section-title">Our Products</h2>
+        <div class="products-grid" id="productsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Product Reviews Modal -->
+    <div id="reviewsModal" class="cart-modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Product Reviews</h3>
+          <span class="close-button" id="closeReviewsBtn">&times;</span>
+        </div>
+        <div class="modal-body" id="reviewsBody"></div>
+      </div>
+    </div>
+
+    <!-- Cart Modal -->
+    <div id="cartModal" class="cart-modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Your Cart</h3>
+          <span class="close-button" id="closeCartBtn">&times;</span>
+        </div>
+        <div class="modal-body">
+          <ul id="cartItems"></ul>
+          <div class="cart-total">
+            <strong>Total: $<span id="cartTotal">0.00</span></strong>
+          </div>
+          <button class="checkout-btn" id="checkoutBtn">Checkout</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="payment-modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Complete Your Purchase</h3>
+          <span class="close-button" id="closePaymentBtn">&times;</span>
+        </div>
+        <div class="modal-body">
+          <div class="order-summary">
+            <h4>Order Summary</h4>
+            <ul id="orderSummary"></ul>
+            <div class="order-total">
+              <strong>Total: $<span id="orderTotal">0.00</span></strong>
+            </div>
+          </div>
+          <div class="payment-methods">
+            <h4>Payment Methods</h4>
+            <p>Pay securely with PayPal, Credit Card, or Debit Card</p>
+            <div id="paypal-button-container"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Account/Order History Modal -->
+    <div id="accountModal" class="cart-modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>My Account</h3>
+          <span class="close-button" id="closeAccountBtn">&times;</span>
+        </div>
+        <div class="modal-body" id="accountBody"></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD MODAL -->
+    <div id="dashboardModal" class="dashboard-modal hidden">
+      <div class="dashboard-content">
+        <div class="dashboard-header">
+          <h2>Admin Dashboard</h2>
+          <span class="dashboard-close" id="dashboardCloseBtn">&times;</span>
+        </div>
+        <!-- Sales Summary -->
+        <div class="dashboard-section" id="dashboardSummarySection">
+          <h3>Store Summary</h3>
+          <div class="dashboard-cards">
+            <div class="dashboard-card">
+              <h4>Total Orders</h4>
+              <div class="stat" id="statOrders">0</div>
+            </div>
+            <div class="dashboard-card">
+              <h4>Total Items Sold</h4>
+              <div class="stat" id="statItems">0</div>
+            </div>
+            <div class="dashboard-card">
+              <h4>Total Revenue ($)</h4>
+              <div class="stat" id="statRevenue">0.00</div>
+            </div>
+            <div class="dashboard-card">
+              <h4>Registered Users</h4>
+              <div class="stat" id="statUsers">0</div>
+            </div>
+          </div>
+        </div>
+        <!-- Product Management -->
+        <div class="dashboard-section">
+          <h3>Manage Products</h3>
+          <form class="dashboard-add" id="addProductForm" onsubmit="return false;">
+            <input id="addProdName" type="text" placeholder="Product Name" required>
+            <input id="addProdPrice" type="number" min="0" placeholder="Price" required>
+            <input id="addProdImg" type="text" placeholder="Image (e.g. img.jpg)" required>
+            <input id="addProdCategory" type="text" placeholder="Category" required>
+            <input id="addProdDesc" type="text" placeholder="Description" required>
+            <button id="addProdBtn">Add</button>
+          </form>
+          <table class="dashboard-table" id="dashboardProductsTable">
+            <thead>
+              <tr><th>Name</th><th>Price ($)</th><th>Category</th><th>Actions</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <!-- Users -->
+        <div class="dashboard-section">
+          <h3>Registered Users</h3>
+          <table class="dashboard-table" id="dashboardUsersTable">
+            <thead>
+              <tr><th>Name</th><th>Email</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <!-- Orders -->
+        <div class="dashboard-section">
+          <h3>Orders</h3>
+          <table class="dashboard-table" id="dashboardOrdersTable">
+            <thead>
+              <tr><th>User</th><th>Date</th><th>Items</th><th>Total ($)</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <!-- End DASHBOARD -->
+
+    <!-- About Section -->
+    <section id="about" class="about-section">
+      <div class="container">
+        <h2>About Shaho Store</h2>
+        <p>
+          Shaho Store is your one-stop shop for mobiles, laptops, clothes, and accessories. We offer top brands and the latest products at great prices. Our mission is to deliver quality and satisfaction to every customer.
+        </p>
+      </div>
+      <div style="display: flex; justify-content: center; align-items: center; margin-top: 32px; margin-bottom: 10px;">
+        <img src="logo.png" alt="Shaho Store Feature" style="max-width: 100%; width: 540px; border-radius: 18px; box-shadow: 0 8px 32px rgba(10,88,202,0.16);">
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="about-section">
+      <div class="container">
+        <h2>Frequently Asked Questions</h2>
+        <p><strong>How do I place an order?</strong> <br>Browse products, add to cart, and complete checkout using PayPal or credit card.</p>
+        <p><strong>Can I return products?</strong> <br>Yes, see our Shipping & Returns section for details.</p>
+        <p><strong>How can I contact support?</strong> <br>Email us at <a href="mailto:shahinbarzanii@gmail.com">shahinbarzanii@gmail.com</a> or call <a href="tel:+9647503121203">+964-750 3121203</a>.</p>
+      </div>
+    </section>
+
+    <!-- Shipping & Returns Section -->
+    <section id="shipping" class="about-section">
+      <div class="container">
+        <h2>Shipping & Returns</h2>
+        <p><strong>Shipping:</strong> We offer fast shipping to all regions. Orders are processed within 1-2 business days. Delivery time is 3-7 days.</p>
+        <p><strong>Returns:</strong> You can return products within 14 days of delivery for a full refund. Items must be unused and in original packaging.</p>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact-section">
+      <div class="container">
+        <h2>Contact Us</h2>
+        <p>Email: <a href="mailto:shahinbarzanii@gmail.com">shahinbarzanii@gmail.com</a></p>
+        <p>Phone: <a href="tel:+9647503121203">+964-750 3121203</a></p>
+        <p>Location: Erbil-mergasor</p>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+      <div class="container">
+        <div class="footer-content">
+          <div class="footer-section">
+            <h4>Shaho Store</h4>
+            <p>Your trusted online shop for all your needs.</p>
+          </div>
+          <div class="footer-section">
+            <h4>Quick Links</h4>
+            <ul>
+              <li><a href="#home">Home</a></li>
+              <li><a href="#products">Products</a></li>
+              <li><a href="#about">About</a></li>
+              <li><a href="#faq">FAQ</a></li>
+              <li><a href="#shipping">Shipping & Returns</a></li>
+            </ul>
+          </div>
+          <div class="footer-section">
+            <h4>Payment Methods</h4>
+            <div class="payment-icons">
+              <span>PayPal</span>
+              <span>Visa</span>
+              <span>Mastercard</span>
+            </div>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; 2025 Shaho Store. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+<!-- JavaScript is still embedded or linked separately and not shown here -->
+</body>
+</html>
